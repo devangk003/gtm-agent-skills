@@ -25,6 +25,47 @@ required_environment_variables:
 
 Stand up an ongoing competitive monitoring system: watch-list + signal taxonomy + alert cadence + intel-to-action workflow + battle-card refresh cycle. The output of `competitor-analysis` is a snapshot; this skill produces a system that prevents competitive moves from surprising the GTM team.
 
+**Framework(s) used:** signal taxonomy + intel workflow (custom in-house framework) + watch-list construction — purpose-built to flow into competitor-analysis updates and battle-card refreshes.
+If multiple frameworks apply, trigger Clarification Protocol so the user picks.
+
+## Clarification Protocol
+
+When you encounter any of the following, STOP and ask the user — do NOT make a silent assumption, and do NOT flatly refuse:
+- Ambiguous or missing input
+- A fork in approach (multiple valid frameworks, segments, scopes, or sources)
+- A rule that would block progress
+- An assumption that materially shapes the output
+- Unverified data that a downstream step depends on
+
+Present 2–4 concrete options with trade-offs and your recommendation.
+
+**Format:**
+> **Decision needed:** <what's being decided>
+> **Options:**
+> - A) <option> — trade-off
+> - B) <option> — trade-off
+> - C) <option> — trade-off
+> **My recommendation:** <X> because <reason>.
+> **Confirm or pick a different option before I continue.**
+
+Refusing to proceed is NEVER the final answer. Every "block" must come with an override option. If the user picks an override, honor it on the first request — do not re-prompt the same block multiple times in one run.
+
+## Scope
+
+This skill ONLY produces operationalized competitor monitoring (signal log, alerts, refresh cycle, intel routing). Do not expand into adjacent topics. If the user's request implies adjacent scope, trigger Clarification Protocol with options to (A) stay in scope, (B) note the adjacent need as a follow-up, (C) hand off to a different skill.
+
+## Verification Requirements
+
+Before producing the final output, every factual claim about external entities (markets, competitors, people, companies, technologies, pricing, benchmarks) MUST be verified via web search.
+
+- Use a **quick lookup** for single-fact checks (one company, one stat).
+- Use a **deep search** for landscape/trend questions (multi-source synthesis).
+- Tag every verified claim inline as `[H/M/L][Sn]`.
+- End the report with a `## Sources` section.
+- Unverified claims belong in `## Assumptions to Validate`, NOT in the main analysis.
+
+Sources are mandatory. If you cannot cite a source for a factual claim, do not state it as fact — move it to Assumptions to Validate or trigger Clarification Protocol.
+
 ## When to Use
 
 - User wants ongoing competitor tracking / monitoring setup
@@ -47,6 +88,7 @@ Stand up an ongoing competitive monitoring system: watch-list + signal taxonomy 
 
 ## Procedure
 
+0. **Test Mode prompt (pre-run).** Before full run, ask the user: "Do you want a dry run on a single competitor to validate output? (A) Dry run on one competitor (B) Full run across the watch-list (C) Cancel." Honor the user's choice.
 1. **Confirm and tier the watch-list.** Pull from `competitor-analysis`. Top 3 Direct → heavy. Direct 4–6 → medium. Substitute → light. Cap at 8 actively monitored. See `${HERMES_SKILL_DIR}/references/watch-list-construction.md`.
 2. **Select 4–6 categories per competitor.** Direct top-3: Product + Positioning + Pricing + Hiring + Sentiment + Win/Loss. Others: subset. See `${HERMES_SKILL_DIR}/references/signal-taxonomy.md`.
 3. **Map detection methods.** Per (competitor × category): detection tool, URL/query, cadence, owner. This is the operating manual.
@@ -76,3 +118,16 @@ Stand up an ongoing competitive monitoring system: watch-list + signal taxonomy 
 4. Signal log has ≥5 historical entries
 5. Battle-card refresh has trigger rules
 6. One person owns the whole system
+
+> **Legend — Signal Strength**
+> - **[H] High** — first-party / official statement / public filing / >2 secondary sources
+> - **[M] Medium** — single secondary source, recent
+> - **[L] Low** — inferred or rumor
+
+## Output Format
+- **Sections required:** Watch-list, Signal Log entries, Alert Routing, Refresh Cycle Status, Sources, Assumptions to Validate
+- **Tables / fields:**
+  - Signal Log table = `Date | Competitor | Signal | Strength [H/M/L] | Source [Sn] | Action`
+- **Length target:** 400–800 words per intel pull
+- **File type:** markdown
+- **Mandatory closing sections:** Verification Notes, Sources, Assumptions to Validate, Next Step
