@@ -15,7 +15,7 @@
 - **`scripts/`** helper scripts inside each skill, addressed via the `${HERMES_SKILL_DIR}` token — push-to-CRM, lead normalization, dedup, scoring
 - **`schemas/lead.schema.json`** — canonical Lead record JSON Schema for validation
 - **`graph.json`** — machine-readable skill dependency DAG
-- **`crm-adapters/`** — pluggable CRM push (`agentic-app`, `csv`, extensible)
+- **`crm-adapters/`** — pluggable CRM push (`agentic-app`, `csv`, `attio`, extensible)
 
 > Categories below (Intelligence, Lead-Gen, Outreach, Conversations, Pipeline, Analytics) are conceptual groupings used in the dependency graph and skill index. **All 32 skill directories live flat at the repo root** — there are no category subdirectories on disk.
 
@@ -68,7 +68,8 @@ gtm-agent-skills/
 │
 ├── crm-adapters/                      Pluggable CRM push targets
 │   ├── agentic-app/push.py            POSTs JSON records to ${GTM_CRM_URL}/api/push
-│   └── csv/push.py                    Writes records grouped by entity_type to CSV
+│   ├── csv/push.py                    Writes records grouped by entity_type to CSV
+│   └── attio/push.py                  Upserts records into Attio (see attio/README.md)
 │
 ├── schemas/
 │   └── lead.schema.json               Canonical Lead record JSON Schema (Draft 2020-12)
@@ -251,7 +252,7 @@ metadata:
         description: agentic-app CRM endpoint
         default: "http://localhost:4210"
       - key: gtm.crm_adapter
-        description: "Which CRM adapter (agentic-app | csv | none)"
+        description: "Which CRM adapter (agentic-app | csv | attio | none)"
         default: "agentic-app"
 required_environment_variables:
   - name: AGENTIC_APP_TOKEN
@@ -293,7 +294,7 @@ Body sections in order: **When to Use → Quick Reference → Procedure → Pitf
 - **Hermes-native frontmatter:** `metadata.hermes.tags`, `related_skills`, `requires_tools`, `config`, `required_environment_variables` — Hermes auto-discovers, auto-prompts for env vars, and conditionally activates based on `requires_tools`.
 - **Progressive disclosure:** SKILL.md ≤120 lines with the common path first. `references/` loaded on demand — frameworks, worked examples, eval cases, CRM mapping. Saves context tokens.
 - **Helper scripts in `scripts/`:** `${HERMES_SKILL_DIR}` token resolves to the absolute skill directory at runtime. Push-to-CRM, lead normalization, dedup, scoring — all executable via `python ${HERMES_SKILL_DIR}/scripts/push_to_crm.py`.
-- **Pluggable CRM adapters:** Skills emit structured JSON; `crm-adapters/` handles the transport. Ship one adapter per CRM (`agentic-app`, `csv`; HubSpot/Salesforce/Attio extensible). Select via `gtm.crm_adapter` config.
+- **Pluggable CRM adapters:** Skills emit structured JSON; `crm-adapters/` handles the transport. Ship one adapter per CRM (`agentic-app`, `csv`, `attio`; HubSpot/Salesforce extensible). Select via `gtm.crm_adapter` config or `CRM_ADAPTER` env. The `attio` adapter upserts companies/people and attaches GTM context as notes — see `crm-adapters/attio/README.md`.
 - **Three-mode degradation:** Tool-bound skills handle API mode, manual export mode, and BYO mode with graceful degradation.
 - **Anti-fabrication provenance:** `[user-provided]` / `[verified: source]` / `[hypothetical]` / `[unverified — needs check]` tags on every named entity.
 - **Machine-readable dependency graph:** `graph.json` enables agents to resolve "I need lead-scoring; what runs before it?" programmatically.
